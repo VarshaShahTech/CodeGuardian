@@ -40,6 +40,7 @@ class Finding:
     fix: str
     owasp_category: str
     cwe_id: str
+    agent_name: str = ""
 
 
 @dataclass
@@ -80,7 +81,7 @@ class SecurityReport:
             "## 🛡️ CodeGuardian Security Report\n\n"
             "**Overall Risk: 🟢 CLEAN**\n\n"
             f"Analyzed **{self.analyzed_files}** file(s) — no security issues detected.\n\n"
-            "> _Powered by CodeGuardian — AI-driven security review_"
+            "> _Powered by CodeGuardian — 12-Agent Security Review using Claude claude-opus-4-8_"
         )
 
     def _findings_report(self) -> str:
@@ -111,7 +112,8 @@ class SecurityReport:
         for finding in sorted_findings:
             emoji = SEVERITY_EMOJI[finding.severity]
             lines.append(f"### {emoji} {finding.severity.value}: {finding.title}")
-            lines.append(f"**File:** `{finding.file_path}`" + (f":{finding.line_number}" if finding.line_number else ""))
+            agent_tag = f" · _{finding.agent_name}_" if finding.agent_name else ""
+            lines.append(f"**File:** `{finding.file_path}`" + (f":{finding.line_number}" if finding.line_number else "") + agent_tag)
             lines.append(f"**OWASP:** {finding.owasp_category} | **CWE:** {finding.cwe_id}\n")
             lines.append(f"**Description:** {finding.description}\n")
             lines.append("**Vulnerable Code:**")
@@ -121,5 +123,5 @@ class SecurityReport:
             lines.append(f"```\n{finding.fix}\n```\n")
             lines.append("---\n")
 
-        lines.append("> _Powered by CodeGuardian — AI-driven security review using Azure OpenAI_")
+        lines.append("> _Powered by CodeGuardian — 12-Agent Security Review using Claude claude-opus-4-8_")
         return "\n".join(lines)
